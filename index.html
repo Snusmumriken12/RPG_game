@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Massive Text RPG</title>
+
+<link rel="stylesheet" href="https://pyscript.net/latest/pyscript.css" />
+<script defer src="https://pyscript.net/latest/pyscript.js"></script>
+
+<style>
+body {
+    font-family: monospace;
+    background:black;
+    color:#00ff90;
+    text-align:center;
+}
+
+#game {
+    width:600px;
+    margin:auto;
+    text-align:left;
+    border:1px solid #00ff90;
+    padding:15px;
+    height:400px;
+    overflow-y:auto;
+}
+</style>
+
+</head>
+
+<body>
+
+<h1>🔥 Massive Text RPG 🔥</h1>
+
+<button py-click="start_game()">Start Game</button>
+
+<div id="game"></div>
+
+<input id="command" placeholder="type command here">
+<button py-click="run_command()">Enter</button>
+
+<py-script>
+
+import random
+from js import document
+
+output = document.getElementById("game")
+
+def print_game(text):
+    output.innerHTML += text + "<br>"
+    output.scrollTop = output.scrollHeight
+
+
+class Player:
+    def __init__(self,name):
+        self.name=name
+        self.hp=150
+        self.gold=100
+        self.food=0
+        self.iron=0
+        self.gems=0
+        self.x=0
+        self.y=0
+        self.attack=15
+
+
+player=None
+
+def start_game():
+    global player
+    player=Player("Hero")
+    print_game("Game started!")
+    print_status()
+
+
+def print_status():
+    print_game("=======================")
+    print_game(f"Location: ({player.x},{player.y})")
+    print_game(f"HP:{player.hp} Gold:{player.gold}")
+    print_game("Commands: w a s d | farm | mine | shop | trade")
+    print_game("=======================")
+
+
+def run_command():
+
+    cmd=document.getElementById("command").value
+    document.getElementById("command").value=""
+
+    if cmd=="w":
+        player.y+=1
+    elif cmd=="s":
+        player.y-=1
+    elif cmd=="a":
+        player.x-=1
+    elif cmd=="d":
+        player.x+=1
+
+    elif cmd=="farm":
+        amount=random.randint(1,5)
+        player.food+=amount
+        print_game(f"You gathered {amount} food")
+
+    elif cmd=="mine":
+        iron=random.randint(0,3)
+        gems=random.randint(0,1)
+        player.iron+=iron
+        player.gems+=gems
+        print_game(f"You found {iron} iron and {gems} gems")
+
+    elif cmd=="shop":
+        if player.gold>=50:
+            player.gold-=50
+            player.attack+=5
+            print_game("Bought weapon upgrade!")
+        else:
+            print_game("Not enough gold")
+
+    elif cmd=="trade":
+        if player.iron>0:
+            player.iron-=1
+            player.gold+=15
+            print_game("Sold iron")
+        else:
+            print_game("Nothing to sell")
+
+    event=random.random()
+
+    if event<0.3:
+        enemy=random.randint(10,20)
+        player.hp-=enemy
+        print_game(f"Enemy hits you for {enemy}")
+
+    print_status()
+
+</py-script>
+
+</body>
+</html>
